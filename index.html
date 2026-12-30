@@ -891,6 +891,16 @@
     body.layout-3 .code-actions,
     body.layout-3 .save-slot-actions.two { grid-template-columns: 1fr; }
   }
+  @media (max-width: 560px) {
+    body.layout-2 .wrap > .panel .hl-label,
+    body.layout-3 .wrap > .panel .hl-label { display: none; }
+    body.layout-2 .wrap > .panel .hl-right,
+    body.layout-3 .wrap > .panel .hl-right { flex-wrap: wrap; margin-left: 0; }
+    body.layout-2 .wrap > .panel .hl-mode-btn,
+    body.layout-3 .wrap > .panel .hl-mode-btn { padding: 5px 7px; }
+    body.layout-2 .wrap > .panel .hl-clear-all,
+    body.layout-3 .wrap > .panel .hl-clear-all { padding: 4px 3px; }
+  }
 </style>
 </head>
 <body>
