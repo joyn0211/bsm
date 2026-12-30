@@ -685,88 +685,211 @@
   .comm-tools-row .sub-tabs { margin-bottom: 0; }
   .comm-font-controls { display: flex; gap: 4px; flex-shrink: 0; }
   .fs-btn-sm { min-width: 34px; min-height: 34px; padding: 0 6px; font-size: 12px; }
-  .col3-switch { display: none; }
 
-  /* 넓은 화면(태블릿 가로 · 컴퓨터, 900px 이상): 본문 · 주석 · 기록 3단 나란히 */
+  /* ---- 보기 단 수: 1칸 | 2칸 | 3칸 (전역 설정 · localStorage bsm_layout_mode) ---- */
+  .tabs { flex-wrap: wrap; row-gap: 8px; }
+  .left-switch { display: none; }
+  .col3-switch { display: none; }
+  .left-switch,
+  .col3-switch {
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--ground);
+  }
+  .left-btn,
+  .col3-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--quiet);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    min-height: 36px;
+    padding: 0 16px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .left-btn + .left-btn,
+  .col3-btn + .col3-btn { border-left: 1px solid var(--rule); }
+  .left-btn.active,
+  .col3-btn.active { background: var(--key); color: var(--on-key); font-weight: 600; }
+  .left-btn:active,
+  .col3-btn:active { opacity: 0.8; }
+  .layout-switch {
+    display: inline-flex;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--ground);
+    flex-shrink: 0;
+  }
+  .layout-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--quiet);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    min-height: 34px;
+    padding: 0 11px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .layout-btn + .layout-btn { border-left: 1px solid var(--rule); }
+  .layout-btn.active { background: var(--key); color: var(--on-key); font-weight: 600; }
+  .layout-btn:active { opacity: 0.8; }
+  .layout-hint {
+    display: none;
+    order: 9;
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--quiet);
+  }
+  .layout-hint.open { display: block; }
+
+  /* 1칸 보기: 휴대폰과 같은 1단 탭 화면 (컴퓨터·태블릿에서도 가운데 정렬) */
+  body.layout-1 .wrap { max-width: 740px; display: block; }
+  body.layout-1 .tab-group { display: flex; order: 1; margin-right: auto; }
+  body.layout-1 .left-switch,
+  body.layout-1 .col3-switch { display: none; }
+  body.layout-1 .layout-switch { order: 3; margin-left: auto; }
+  body.layout-1 .font-controls { order: 2; }
+  body.layout-1 .wrap > .panel { display: none; }
+  body.layout-1 .wrap > .panel.active { display: block; }
+
+  /* 2·3칸 보기: 카드형 패널 + 단마다 독립 스크롤 */
+  body.layout-2 .wrap,
+  body.layout-3 .wrap {
+    width: 100%;
+    display: grid;
+    align-items: start;
+    column-gap: 12px;
+  }
+  body.layout-2 .wrap {
+    max-width: 1280px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 14px;
+  }
+  body.layout-3 .wrap {
+    max-width: 1520px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr) minmax(0, 1.22fr);
+  }
+  body.layout-2 .wrap > header,
+  body.layout-3 .wrap > header,
+  body.layout-2 .wrap > .ch-nav,
+  body.layout-3 .wrap > .ch-nav,
+  body.layout-2 .wrap > .tabs,
+  body.layout-3 .wrap > .tabs { grid-column: 1 / -1; min-width: 0; }
+  body.layout-2 .wrap > .tabs,
+  body.layout-3 .wrap > .tabs { padding: 6px 0 10px; }
+  body.layout-2 .tab-group,
+  body.layout-3 .tab-group { display: none; }
+
+  body.layout-2 .left-switch { display: inline-flex; order: 1; margin-right: auto; }
+  body.layout-2 .col3-switch { display: inline-flex; order: 2; }
+  body.layout-2 .layout-switch { order: 3; }
+  body.layout-2 .font-controls { order: 4; }
+  body.layout-3 .col3-switch { display: inline-flex; order: 1; margin-right: auto; }
+  body.layout-3 .layout-switch { order: 2; }
+  body.layout-3 .font-controls { order: 3; }
+
+  body.layout-2 .wrap > .panel,
+  body.layout-3 .wrap > .panel {
+    display: block;
+    grid-row: 4;
+    min-width: 0;
+    max-width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 14px 16px;
+    max-height: calc(100vh - 196px);
+    max-height: calc(100dvh - 196px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  body.layout-2 .wrap > .panel::before,
+  body.layout-3 .wrap > .panel::before {
+    display: block;
+    margin: 0 0 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--quiet);
+  }
+  body.layout-2 .wrap > #panel-read::before { content: "본문"; }
+  body.layout-2 .wrap > #panel-comm::before { content: "주석"; }
+  body.layout-2 .wrap > #panel-memo::before { content: "기록"; }
+  body.layout-2 .wrap > #panel-saves::before { content: "저장"; }
+  body.layout-3 .wrap > #panel-read::before { content: "본문"; }
+  body.layout-3 .wrap > #panel-comm::before { content: "주석"; }
+  body.layout-3 .wrap > #panel-memo::before { content: "기록"; }
+  body.layout-3 .wrap > #panel-saves::before { content: "저장"; }
+  body.layout-2 .wrap > .panel .source-line,
+  body.layout-3 .wrap > .panel .source-line { margin-top: 18px; }
+
+  /* 2칸: 왼쪽 단 = 본문/주석 전환, 오른쪽 단 = 기록/저장 전환 */
+  body.layout-2 .wrap > #panel-read,
+  body.layout-2 .wrap > #panel-comm { grid-column: 1; }
+  body.layout-2 .wrap > #panel-memo,
+  body.layout-2 .wrap > #panel-saves { grid-column: 2; }
+  body.layout-2 .wrap > #panel-comm { display: none; }
+  body.layout-2 .wrap > #panel-saves { display: none; }
+  body.layout-2 .wrap.show-comm > #panel-comm { display: block; }
+  body.layout-2 .wrap.show-comm > #panel-read { display: none; }
+  body.layout-2 .wrap.show-saves > #panel-saves { display: block; }
+  body.layout-2 .wrap.show-saves > #panel-memo { display: none; }
+
+  /* 3칸: 본문 · 주석 · 기록(또는 저장) 나란히 */
+  body.layout-3 .wrap > #panel-read { grid-column: 1; }
+  body.layout-3 .wrap > #panel-comm { grid-column: 2; }
+  body.layout-3 .wrap > #panel-memo,
+  body.layout-3 .wrap > #panel-saves { grid-column: 3; }
+  body.layout-3 .wrap > #panel-saves { display: none; }
+  body.layout-3 .wrap.show-saves > #panel-saves { display: block; }
+  body.layout-3 .wrap.show-saves > #panel-memo { display: none; }
+
+  /* 좁은 화면에서 2·3칸을 골라도 넘침 없이 줄바꿈되게 */
+  body.layout-2 .hl-swatches,
+  body.layout-3 .hl-swatches,
+  body.layout-2 .comm-tools-row,
+  body.layout-3 .comm-tools-row,
+  body.layout-2 .save-slot-head,
+  body.layout-3 .save-slot-head,
+  body.layout-2 .hl-bar,
+  body.layout-3 .hl-bar { flex-wrap: wrap; }
+
   @media (min-width: 900px) {
     body { padding: 22px 24px 22px; }
-    .wrap {
-      max-width: 1520px;
-      width: 100%;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr) minmax(0, 1.22fr);
-      column-gap: 12px;
-      align-items: start;
-    }
-    .wrap > header,
-    .wrap > .ch-nav,
-    .wrap > .tabs { grid-column: 1 / -1; min-width: 0; }
-    .wrap > .tabs { padding: 6px 0 10px; }
-    .tab-group { display: none; }
-    .col3-switch {
-      display: inline-flex;
-      border: 1px solid var(--rule);
-      border-radius: 8px;
-      overflow: hidden;
-      background: var(--ground);
-    }
-    .col3-btn {
-      appearance: none;
-      border: none;
-      background: transparent;
-      color: var(--quiet);
-      font: inherit;
-      font-size: 13.5px;
-      font-weight: 500;
-      min-height: 36px;
-      padding: 0 16px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .col3-btn + .col3-btn { border-left: 1px solid var(--rule); }
-    .col3-btn.active { background: var(--key); color: var(--on-key); font-weight: 600; }
-    .col3-btn:active { opacity: 0.8; }
-    .wrap > .panel {
-      display: block;
-      grid-row: 4;
-      min-width: 0;
-      max-width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--rule);
-      border-radius: 12px;
-      padding: 14px 16px;
-      max-height: calc(100vh - 196px);
-      max-height: calc(100dvh - 196px);
-      overflow-y: auto;
-      overscroll-behavior: contain;
-    }
-    .wrap > #panel-read { grid-column: 1; }
-    .wrap > #panel-comm { grid-column: 2; }
-    .wrap > #panel-memo,
-    .wrap > #panel-saves { grid-column: 3; }
-    .wrap > #panel-saves { display: none; }
-    .wrap.show-saves > #panel-saves { display: block; }
-    .wrap.show-saves > #panel-memo { display: none; }
-    .wrap > .panel::before {
-      display: block;
-      margin: 0 0 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--rule);
-      font-size: 12.5px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      color: var(--quiet);
-    }
-    .wrap > #panel-read::before { content: "본문"; }
-    .wrap > #panel-comm::before { content: "주석"; }
-    .wrap > #panel-memo::before { content: "기록"; }
-    .wrap > #panel-saves::before { content: "저장"; }
-    .wrap > .panel .source-line { margin-top: 18px; }
+    body.layout-1 .layout-switch { order: 2; margin-left: 0; }
+    body.layout-1 .font-controls { order: 3; }
   }
   @media (min-width: 900px) and (max-width: 1120px) {
-    .wrap > .panel { padding: 12px 13px 14px; }
-    .wrap > #panel-comm .sub-btn { padding: 0 11px; font-size: 13px; }
-    .wrap > .panel .hl-bar { padding: 6px 8px; gap: 6px; }
+    body.layout-2 .wrap > .panel,
+    body.layout-3 .wrap > .panel { padding: 12px 13px 14px; }
+    body.layout-2 .wrap > #panel-comm .sub-btn,
+    body.layout-3 .wrap > #panel-comm .sub-btn { padding: 0 11px; font-size: 13px; }
+    body.layout-2 .wrap > .panel .hl-bar,
+    body.layout-3 .wrap > .panel .hl-bar { padding: 6px 8px; gap: 6px; }
+  }
+  @media (max-width: 899px) {
+    body.layout-2 .wrap > .panel,
+    body.layout-3 .wrap > .panel { padding: 10px 10px 12px; }
+    body.layout-2 .wrap > #panel-comm .sub-btn,
+    body.layout-3 .wrap > #panel-comm .sub-btn { padding: 0 9px; font-size: 12px; }
+    body.layout-2 .wrap > .panel .hl-bar,
+    body.layout-3 .wrap > .panel .hl-bar { padding: 6px 7px; gap: 6px; }
+    body.layout-2 .code-actions,
+    body.layout-2 .save-slot-actions.two,
+    body.layout-3 .code-actions,
+    body.layout-3 .save-slot-actions.two { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -790,14 +913,24 @@
       <button type="button" class="tab-btn" data-tab="memo" role="tab" aria-selected="false">기록</button>
       <button type="button" class="tab-btn" data-tab="saves" role="tab" aria-selected="false">저장</button>
     </div>
+    <div class="left-switch" role="group" aria-label="왼쪽 단 전환">
+      <button type="button" class="left-btn active" data-left="read" aria-pressed="true">본문</button>
+      <button type="button" class="left-btn" data-left="comm" aria-pressed="false">주석</button>
+    </div>
     <div class="col3-switch" role="group" aria-label="오른쪽 단 전환">
       <button type="button" class="col3-btn active" data-col="memo" aria-pressed="true">기록</button>
       <button type="button" class="col3-btn" data-col="saves" aria-pressed="false">저장</button>
+    </div>
+    <div class="layout-switch" role="group" aria-label="보기 단 수">
+      <button type="button" class="layout-btn" data-layout="1" aria-pressed="false" title="1칸 보기 (휴대폰처럼 한 단 탭으로)">1칸</button>
+      <button type="button" class="layout-btn" data-layout="2" aria-pressed="false" title="2칸 보기 (본문·주석 / 기록·저장)">2칸</button>
+      <button type="button" class="layout-btn" data-layout="3" aria-pressed="false" title="3칸 보기 (본문 · 주석 · 기록을 한 화면에)">3칸</button>
     </div>
     <div class="font-controls" aria-label="본문 글자 크기">
       <button type="button" class="fs-btn" id="fontDown" aria-label="본문 글자 작게" title="본문 글자 작게">가-</button>
       <button type="button" class="fs-btn" id="fontUp" aria-label="본문 글자 크게" title="본문 글자 크게">가+</button>
     </div>
+    <div class="layout-hint" id="layoutHint" role="status">화면이 좁아요. 기기를 가로로 돌리거나 넓은 화면에서 보면 2칸·3칸이 더 편해요.</div>
   </nav>
 
   <!-- 본문 -->
@@ -978,6 +1111,9 @@
   // ---- DOM ----
   var wrapEl = document.getElementById("appWrap");
   var col3Btns = document.querySelectorAll(".col3-btn");
+  var leftBtns = document.querySelectorAll(".left-btn");
+  var layoutBtns = document.querySelectorAll(".layout-btn");
+  var layoutHintEl = document.getElementById("layoutHint");
   var chTitleEl = document.getElementById("chTitle");
   var chMetaEl = document.getElementById("chMeta");
   var memoTitleLabel = document.getElementById("memoTitleLabel");
@@ -1008,6 +1144,65 @@
   var verseMode = "word";
   var commMode = "word";
   var fs = 16.5;
+
+  // 보기 단 수(1칸 · 2칸 · 3칸) — 전역 localStorage 키 bsm_layout_mode
+  var LAYOUT_KEY = "bsm_layout_mode";
+  var layoutMode = "3";
+  var leftTab = "read";
+
+  function viewportWide() {
+    try {
+      if (window.matchMedia) return window.matchMedia("(min-width: 900px)").matches;
+      return (window.innerWidth || 0) >= 900;
+    } catch (e) { return true; }
+  }
+  function defaultLayoutMode() { return viewportWide() ? "3" : "1"; }
+
+  function setLeftTab(name, persist) {
+    if (name !== "read" && name !== "comm") return;
+    leftTab = name;
+    if (wrapEl) wrapEl.classList.toggle("show-comm", name === "comm");
+    leftBtns.forEach(function (b) {
+      var on = b.getAttribute("data-left") === name;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if (persist) sSet(P() + "v3_left", name);
+  }
+  function syncCol3(showSaves) {
+    col3Btns.forEach(function (b) {
+      var on = (b.getAttribute("data-col") === "saves") === showSaves;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function applyLayout(mode, persist) {
+    if (mode !== "1" && mode !== "2" && mode !== "3") mode = defaultLayoutMode();
+    layoutMode = mode;
+    if (wrapEl) {
+      ["layout-1", "layout-2", "layout-3"].forEach(function (c) { wrapEl.classList.remove(c); });
+      wrapEl.classList.add("layout-" + mode);
+    }
+    try {
+      if (document.body && document.body.classList) {
+        ["layout-1", "layout-2", "layout-3"].forEach(function (c) { document.body.classList.remove(c); });
+        document.body.classList.add("layout-" + mode);
+      }
+    } catch (e) {}
+    layoutBtns.forEach(function (b) {
+      var on = b.getAttribute("data-layout") === mode;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if (layoutHintEl) layoutHintEl.classList.toggle("open", mode !== "1" && !viewportWide());
+    if (persist) safeSet(LAYOUT_KEY, mode);
+  }
+  function initLayout() {
+    var saved = safeGet(LAYOUT_KEY);
+    var mode = (saved === "1" || saved === "2" || saved === "3") ? saved : defaultLayoutMode();
+    applyLayout(mode, false);
+  }
 
   // 현재 장에 맞춰 다시 그려지는 하이라이트 요소 목록
   var verseEls = [];
@@ -1235,11 +1430,10 @@
     // 넓은 화면 3단 보기: 오른쪽 세 번째 단은 [기록] 또는 [저장] 중 하나만 보인다.
     var showSaves = name === "saves";
     if (wrapEl) wrapEl.classList.toggle("show-saves", showSaves);
-    col3Btns.forEach(function (b) {
-      var on = (b.getAttribute("data-col") === "saves") === showSaves;
-      b.classList.toggle("active", on);
-      b.setAttribute("aria-pressed", on ? "true" : "false");
-    });
+    syncCol3(showSaves);
+    // 본문/주석 탭은 2칸 보기의 왼쪽 단 상태와도 맞춰 둔다.
+    if (name === "read" || name === "comm") setLeftTab(name, true);
+    if (name === "memo" || name === "saves") sSet(P() + "v3_right", name);
     sSet(P() + "v3_tab", name);
   }
   tabBtns.forEach(function (b) {
@@ -1248,6 +1442,35 @@
   col3Btns.forEach(function (b) {
     b.addEventListener("click", function () { activate(b.getAttribute("data-col")); });
   });
+  // 2칸 보기의 왼쪽 단 전환(본문 | 주석): 왼쪽 단만 바꾸고 오른쪽 단(기록/저장)은 그대로 둔다.
+  leftBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var name = b.getAttribute("data-left");
+      if (name !== "read" && name !== "comm") return;
+      setLeftTab(name, true);
+      if (panels[name] && !panels[name].classList.contains("active")) {
+        tabBtns.forEach(function (t) {
+          var on = t.getAttribute("data-tab") === name;
+          t.classList.toggle("active", on);
+          t.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        panels.read.classList.toggle("active", name === "read");
+        panels.comm.classList.toggle("active", name === "comm");
+        sSet(P() + "v3_tab", name);
+      }
+    });
+  });
+  // 1칸 | 2칸 | 3칸 보기 전환 (고른 값은 bsm_layout_mode에 저장)
+  layoutBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      applyLayout(b.getAttribute("data-layout"), true);
+    });
+  });
+  try {
+    window.addEventListener("resize", function () {
+      if (layoutHintEl) layoutHintEl.classList.toggle("open", layoutMode !== "1" && !viewportWide());
+    });
+  } catch (e) {}
 
   // Commentary sub-tabs
   var subBtns = document.querySelectorAll("#panel-comm .sub-btn");
@@ -1938,6 +2161,15 @@
     if (restoreTab) {
       var last = sGet(p + "v3_tab");
       if (last && panels[last]) activate(last);
+      // 2칸 보기의 왼쪽 단(본문/주석)과 오른쪽 단(기록/저장)을 각각 복원
+      var savedLeft = sGet(p + "v3_left");
+      setLeftTab(savedLeft === "comm" ? "comm" : "read", false);
+      var savedRight = sGet(p + "v3_right");
+      if (savedRight === "memo" || savedRight === "saves") {
+        var showSaves = savedRight === "saves";
+        if (wrapEl) wrapEl.classList.toggle("show-saves", showSaves);
+        syncCol3(showSaves);
+      }
     }
     refreshDownloadHref();
   }
@@ -1950,6 +2182,7 @@
     });
   });
 
+  initLayout();
   loadChapter(initialChapter(), true);
 })();
 
