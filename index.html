@@ -669,10 +669,109 @@
   }
   .ch-btn:active { opacity: 0.8; }
   .tabs { padding-top: 8px; }
+
+  :root { --comm-size: 14.5px; }
+  .comm-entry { font-size: var(--comm-size); }
+  .comm-entry h2 { font-size: 1em; }
+  .comm-entry p { font-size: 1em; line-height: 1.9; }
+
+  .comm-tools-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .comm-tools-row .sub-tabs { margin-bottom: 0; }
+  .comm-font-controls { display: flex; gap: 4px; flex-shrink: 0; }
+  .fs-btn-sm { min-width: 34px; min-height: 34px; padding: 0 6px; font-size: 12px; }
+  .col3-switch { display: none; }
+
+  /* 넓은 화면(태블릿 가로 · 컴퓨터, 900px 이상): 본문 · 주석 · 기록 3단 나란히 */
+  @media (min-width: 900px) {
+    body { padding: 22px 24px 22px; }
+    .wrap {
+      max-width: 1520px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr) minmax(0, 1.22fr);
+      column-gap: 12px;
+      align-items: start;
+    }
+    .wrap > header,
+    .wrap > .ch-nav,
+    .wrap > .tabs { grid-column: 1 / -1; min-width: 0; }
+    .wrap > .tabs { padding: 6px 0 10px; }
+    .tab-group { display: none; }
+    .col3-switch {
+      display: inline-flex;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--ground);
+    }
+    .col3-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--quiet);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      min-height: 36px;
+      padding: 0 16px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .col3-btn + .col3-btn { border-left: 1px solid var(--rule); }
+    .col3-btn.active { background: var(--key); color: var(--on-key); font-weight: 600; }
+    .col3-btn:active { opacity: 0.8; }
+    .wrap > .panel {
+      display: block;
+      grid-row: 4;
+      min-width: 0;
+      max-width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      padding: 14px 16px;
+      max-height: calc(100vh - 196px);
+      max-height: calc(100dvh - 196px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .wrap > #panel-read { grid-column: 1; }
+    .wrap > #panel-comm { grid-column: 2; }
+    .wrap > #panel-memo,
+    .wrap > #panel-saves { grid-column: 3; }
+    .wrap > #panel-saves { display: none; }
+    .wrap.show-saves > #panel-saves { display: block; }
+    .wrap.show-saves > #panel-memo { display: none; }
+    .wrap > .panel::before {
+      display: block;
+      margin: 0 0 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--rule);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--quiet);
+    }
+    .wrap > #panel-read::before { content: "본문"; }
+    .wrap > #panel-comm::before { content: "주석"; }
+    .wrap > #panel-memo::before { content: "기록"; }
+    .wrap > #panel-saves::before { content: "저장"; }
+    .wrap > .panel .source-line { margin-top: 18px; }
+  }
+  @media (min-width: 900px) and (max-width: 1120px) {
+    .wrap > .panel { padding: 12px 13px 14px; }
+    .wrap > #panel-comm .sub-btn { padding: 0 11px; font-size: 13px; }
+    .wrap > .panel .hl-bar { padding: 6px 8px; gap: 6px; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="appWrap">
   <header>
     <h1 id="chTitle">사무엘상 5장</h1>
     <div class="meta" id="chMeta">새번역 · 1–12</div>
@@ -684,16 +783,20 @@
     <button type="button" class="ch-btn" data-ch="7" role="tab" aria-selected="false">7장</button>
   </nav>
 
-  <nav class="tabs" role="tablist" aria-label="화면 전환">
-    <div class="tab-group">
+  <nav class="tabs" aria-label="화면 전환">
+    <div class="tab-group" role="tablist" aria-label="화면 선택">
       <button type="button" class="tab-btn active" data-tab="read" role="tab" aria-selected="true">본문</button>
       <button type="button" class="tab-btn" data-tab="comm" role="tab" aria-selected="false">주석</button>
       <button type="button" class="tab-btn" data-tab="memo" role="tab" aria-selected="false">기록</button>
       <button type="button" class="tab-btn" data-tab="saves" role="tab" aria-selected="false">저장</button>
     </div>
-    <div class="font-controls" aria-label="글자 크기">
-      <button type="button" class="fs-btn" id="fontDown" aria-label="글자 작게">가-</button>
-      <button type="button" class="fs-btn" id="fontUp" aria-label="글자 크게">가+</button>
+    <div class="col3-switch" role="group" aria-label="오른쪽 단 전환">
+      <button type="button" class="col3-btn active" data-col="memo" aria-pressed="true">기록</button>
+      <button type="button" class="col3-btn" data-col="saves" aria-pressed="false">저장</button>
+    </div>
+    <div class="font-controls" aria-label="본문 글자 크기">
+      <button type="button" class="fs-btn" id="fontDown" aria-label="본문 글자 작게" title="본문 글자 작게">가-</button>
+      <button type="button" class="fs-btn" id="fontUp" aria-label="본문 글자 크게" title="본문 글자 크게">가+</button>
     </div>
   </nav>
 
@@ -722,9 +825,15 @@
 
   <!-- 주석 -->
   <section class="panel" id="panel-comm" role="tabpanel">
-    <div class="sub-tabs" role="tablist" aria-label="주석 구분">
-      <button type="button" class="sub-btn active" data-sub="bible" role="tab" aria-selected="true">성경주석</button>
-      <button type="button" class="sub-btn" data-sub="bg" role="tab" aria-selected="false">배경주석</button>
+    <div class="comm-tools-row">
+      <div class="sub-tabs" role="tablist" aria-label="주석 구분">
+        <button type="button" class="sub-btn active" data-sub="bible" role="tab" aria-selected="true">성경주석</button>
+        <button type="button" class="sub-btn" data-sub="bg" role="tab" aria-selected="false">배경주석</button>
+      </div>
+      <div class="comm-font-controls" role="group" aria-label="주석 글자 크기">
+        <button type="button" class="fs-btn fs-btn-sm" id="commFontDown" aria-label="주석 글자 작게" title="주석 글자 작게">가-</button>
+        <button type="button" class="fs-btn fs-btn-sm" id="commFontUp" aria-label="주석 글자 크게" title="주석 글자 크게">가+</button>
+      </div>
     </div>
     <div class="hl-bar" aria-label="주석 형광펜">
       <div class="hl-swatches">
@@ -867,6 +976,8 @@
   } catch (e) {}
 
   // ---- DOM ----
+  var wrapEl = document.getElementById("appWrap");
+  var col3Btns = document.querySelectorAll(".col3-btn");
   var chTitleEl = document.getElementById("chTitle");
   var chMetaEl = document.getElementById("chMeta");
   var memoTitleLabel = document.getElementById("memoTitleLabel");
@@ -1112,6 +1223,7 @@
     saves: document.getElementById("panel-saves")
   };
   function activate(name) {
+    if (!panels[name]) name = "read";
     tabBtns.forEach(function (b) {
       var on = b.getAttribute("data-tab") === name;
       b.classList.toggle("active", on);
@@ -1120,10 +1232,21 @@
     Object.keys(panels).forEach(function (k) {
       panels[k].classList.toggle("active", k === name);
     });
+    // 넓은 화면 3단 보기: 오른쪽 세 번째 단은 [기록] 또는 [저장] 중 하나만 보인다.
+    var showSaves = name === "saves";
+    if (wrapEl) wrapEl.classList.toggle("show-saves", showSaves);
+    col3Btns.forEach(function (b) {
+      var on = (b.getAttribute("data-col") === "saves") === showSaves;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
     sSet(P() + "v3_tab", name);
   }
   tabBtns.forEach(function (b) {
     b.addEventListener("click", function () { activate(b.getAttribute("data-tab")); });
+  });
+  col3Btns.forEach(function (b) {
+    b.addEventListener("click", function () { activate(b.getAttribute("data-col")); });
   });
 
   // Commentary sub-tabs
@@ -1156,6 +1279,31 @@
     fs = Math.min(22, fs + 1.5); applyFs();
     sSet(P() + "v3_fs", String(fs));
   });
+
+  // 주석 글자 크기 (전역 설정 · 본문 --verse-size와 따로 조절, 12~22px, 기본 14.5px)
+  var COMM_FS_KEY = "bsm_comm_fs";
+  var COMM_FS_DEFAULT = 14.5;
+  var COMM_FS_MIN = 12;
+  var COMM_FS_MAX = 22;
+  var COMM_FS_STEP = 1;
+  var commFs = COMM_FS_DEFAULT;
+  function applyCommFs() { document.documentElement.style.setProperty("--comm-size", commFs + "px"); }
+  function initCommFs() {
+    var saved = parseFloat(safeGet(COMM_FS_KEY));
+    commFs = (saved >= COMM_FS_MIN && saved <= COMM_FS_MAX) ? saved : COMM_FS_DEFAULT;
+    applyCommFs();
+  }
+  document.getElementById("commFontDown").addEventListener("click", function () {
+    commFs = Math.max(COMM_FS_MIN, Math.round((commFs - COMM_FS_STEP) * 10) / 10);
+    applyCommFs();
+    safeSet(COMM_FS_KEY, String(commFs));
+  });
+  document.getElementById("commFontUp").addEventListener("click", function () {
+    commFs = Math.min(COMM_FS_MAX, Math.round((commFs + COMM_FS_STEP) * 10) / 10);
+    applyCommFs();
+    safeSet(COMM_FS_KEY, String(commFs));
+  });
+  initCommFs();
 
   // Dynamic paragraphs (default 1, add with +, remove last with -)
   var timer = null;
