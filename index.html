@@ -1,0 +1,1716 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BSM · 사무엘상 5장</title>
+<style>
+  :root {
+    --ground: #FAFAFA;
+    --surface: #FFFFFF;
+    --text: #181A1B;
+    --quiet: #686D73;
+    --faint: #9BA1A8;
+    --rule: #E4E7EB;
+    --mark-bg: #EEF1F0;
+    --key: #181A1B;
+    --on-key: #FFFFFF;
+    --verse-size: 16.5px;
+    --hl-yellow: #FFF3B0;
+    --hl-green: #DCF2D7;
+    --hl-blue: #D8ECFF;
+    --hl-pink: #FDE0E4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #111214;
+      --surface: #181A1E;
+      --text: #ECEEEF;
+      --quiet: #A0A6AD;
+      --faint: #666C73;
+      --rule: #2A2D33;
+      --mark-bg: rgb(255 255 255 / .08);
+      --key: #ECEEEF;
+      --on-key: #111214;
+      --hl-yellow: rgb(250 204 21 / .28);
+      --hl-green: rgb(74 222 128 / .24);
+      --hl-blue: rgb(96 165 250 / .26);
+      --hl-pink: rgb(244 114 182 / .25);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    padding: 20px 18px calc(88px + env(safe-area-inset-bottom));
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--rule);
+  }
+  h1 {
+    margin: 0;
+    font-family: Hahmlet, Pretendard, Georgia, serif;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .meta {
+    font-size: 12.5px;
+    color: var(--quiet);
+    white-space: nowrap;
+  }
+
+  .tabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+  }
+  .tab-group {
+    display: flex;
+    gap: 18px;
+  }
+  .tab-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--quiet);
+    font: inherit;
+    font-size: 14.5px;
+    font-weight: 500;
+    padding: 6px 2px;
+    min-height: 44px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 140ms ease-out, border-color 140ms ease-out;
+  }
+  .tab-btn.active {
+    color: var(--text);
+    font-weight: 600;
+    border-bottom-color: var(--key);
+  }
+  .font-controls {
+    display: flex;
+    gap: 4px;
+  }
+  .fs-btn {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--quiet);
+    border-radius: 8px;
+    min-width: 40px;
+    min-height: 36px;
+    padding: 0 8px;
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .fs-btn:active { opacity: 0.7; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .passage {
+    padding: 10px 0 24px;
+    font-family: Hahmlet, Pretendard, Georgia, serif;
+    font-size: var(--verse-size);
+    line-height: 2.0;
+  }
+  .verse {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 10px;
+    align-items: baseline;
+    padding: 5px 6px;
+    margin: 0 -6px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 140ms ease-out;
+  }
+  .verse.mark { background: var(--mark-bg); }
+  .verse[data-hl="yellow"] { background: var(--hl-yellow); }
+  .verse[data-hl="green"] { background: var(--hl-green); }
+  .verse[data-hl="blue"] { background: var(--hl-blue); }
+  .verse[data-hl="pink"] { background: var(--hl-pink); }
+
+  .hl-sent {
+    cursor: pointer;
+    border-radius: 4px;
+    padding: 1px 2px;
+    margin: 0 -2px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition: background 140ms ease-out;
+  }
+  .hl-sent[data-hl="yellow"] { background: var(--hl-yellow); }
+  .hl-sent[data-hl="green"] { background: var(--hl-green); }
+  .hl-sent[data-hl="blue"] { background: var(--hl-blue); }
+  .hl-sent[data-hl="pink"] { background: var(--hl-pink); }
+
+  .hl-word {
+    cursor: pointer;
+    border-radius: 4px;
+    padding: 1px 1px;
+    margin: 0 -1px;
+    transition: background 120ms ease-out;
+  }
+  .hl-word[data-hl="yellow"] { background: var(--hl-yellow); }
+  .hl-word[data-hl="green"] { background: var(--hl-green); }
+  .hl-word[data-hl="blue"] { background: var(--hl-blue); }
+  .hl-word[data-hl="pink"] { background: var(--hl-pink); }
+
+  .hl-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+  }
+  .hl-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .hl-mode {
+    display: inline-flex;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--ground);
+  }
+  .hl-mode-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--quiet);
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 5px 9px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .hl-mode-btn.active {
+    background: var(--key);
+    color: var(--on-key);
+    font-weight: 600;
+  }
+  .hl-swatches {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hl-label {
+    font-size: 12px;
+    color: var(--quiet);
+    margin-right: 2px;
+    white-space: nowrap;
+  }
+  .swatch {
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(0, 0, 0, 0.12);
+    cursor: pointer;
+    padding: 0;
+    transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+  }
+  .swatch[data-c="yellow"] { background: #FFE67A; }
+  .swatch[data-c="green"] { background: #A9E09E; }
+  .swatch[data-c="blue"] { background: #9FD0FF; }
+  .swatch[data-c="pink"] { background: #F9B8C4; }
+  .swatch[data-c="erase"] {
+    background: var(--ground);
+    font-size: 11px;
+    color: var(--quiet);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .swatch.active {
+    transform: scale(1.14);
+    box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--key);
+  }
+  .hl-clear-all {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--quiet);
+    font: inherit;
+    font-size: 11.5px;
+    padding: 4px 6px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .hl-clear-all:active { opacity: 0.6; }
+  .vnum {
+    font-family: Pretendard, sans-serif;
+    font-size: 11.5px;
+    color: var(--quiet);
+    text-align: right;
+  }
+  .vtext { margin: 0; }
+
+  .sub-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .p-ctrl-btn {
+    appearance: none;
+    border: 1px dashed var(--rule);
+    background: transparent;
+    color: var(--quiet);
+    border-radius: 999px;
+    min-width: 38px;
+    min-height: 38px;
+    padding: 0 12px;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .p-ctrl-btn:active { opacity: 0.65; }
+  .p-ctrl-btn:disabled { opacity: 0.35; cursor: default; }
+  .p-del-confirm {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    margin: -6px 0 14px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .p-del-confirm.open { display: flex; }
+  .p-del-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .p-del-actions button {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: var(--ground);
+    color: var(--text);
+    border-radius: 8px;
+    min-height: 34px;
+    padding: 0 12px;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .p-del-actions .danger {
+    background: var(--key);
+    color: var(--on-key);
+    border-color: var(--key);
+  }
+  .sub-btn {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--quiet);
+    border-radius: 999px;
+    min-height: 38px;
+    padding: 0 16px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sub-btn.active {
+    background: var(--key);
+    color: var(--on-key);
+    border-color: var(--key);
+  }
+  .comm-panel { display: none; }
+  .comm-panel.active { display: block; }
+  .comm-entry {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .comm-entry:first-child { padding-top: 4px; }
+  .comm-entry:last-child { border-bottom: none; }
+  .comm-entry h2 {
+    margin: 0 0 8px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .comm-entry p {
+    margin: 0;
+    font-family: Hahmlet, Pretendard, Georgia, serif;
+    font-size: 14.5px;
+    line-height: 1.9;
+    color: var(--text);
+  }
+
+  .section-block {
+    margin-bottom: 24px;
+  }
+  .section-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 0 0 10px;
+  }
+  .para-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--quiet);
+    margin: 12px 0 6px;
+  }
+  .memo-area {
+    width: 100%;
+    appearance: none;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: Hahmlet, Pretendard, Georgia, serif;
+    font-size: 15px;
+    line-height: 1.85;
+    padding: 14px 14px;
+    resize: vertical;
+  }
+  .memo-area:focus {
+    outline: none;
+    border-color: var(--quiet);
+  }
+  .save-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--quiet);
+    min-height: 18px;
+  }
+  .code-box {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+  }
+  .code-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 0 0 8px;
+  }
+  .code-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .action-single {
+    margin-top: 16px;
+  }
+  .action-single .act-btn {
+    width: 100%;
+  }
+  .code-area {
+    margin-top: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .code-import-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .code-mini-btn {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 8px;
+    min-height: 38px;
+    padding: 0 14px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .code-mini-btn.primary {
+    background: var(--key);
+    color: var(--on-key);
+    border-color: var(--key);
+  }
+  .chapter-title-wrap {
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .chapter-title-wrap .memo-area {
+    padding: 10px 14px;
+    min-height: 44px;
+    font-weight: 500;
+  }
+  .act-btn {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 10px;
+    min-height: 46px;
+    padding: 0 12px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .act-btn:active { transform: scale(.98); opacity: 0.85; }
+  .act-btn.primary {
+    background: var(--key);
+    color: var(--on-key);
+    border-color: var(--key);
+  }
+  .copy-preview {
+    display: none;
+    margin-top: 12px;
+  }
+  .copy-preview.open { display: block; }
+  .note-small {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--faint);
+    line-height: 1.5;
+  }
+
+  .save-slot-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .save-slot-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .save-slot-actions.two {
+    grid-template-columns: 1fr 1fr;
+  }
+  .save-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .save-card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 14px;
+    cursor: pointer;
+    transition: border-color 140ms ease-out, background 140ms ease-out;
+  }
+  .save-card.active {
+    border-color: var(--key);
+  }
+  .save-card-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .save-card-title {
+    font-family: Hahmlet, Pretendard, Georgia, serif;
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.4;
+  }
+  .save-card-meta {
+    margin-top: 5px;
+    font-size: 12.5px;
+    color: var(--quiet);
+  }
+  .save-card-preview {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--quiet);
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .save-card-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--rule);
+  }
+  .slot-btn {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: var(--ground);
+    color: var(--text);
+    border-radius: 8px;
+    min-height: 34px;
+    padding: 0 12px;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .slot-btn.open {
+    background: var(--key);
+    color: var(--on-key);
+    border-color: var(--key);
+  }
+  .save-empty {
+    padding: 36px 16px;
+    text-align: center;
+    color: var(--quiet);
+    font-size: 13.5px;
+    border: 1px dashed var(--rule);
+    border-radius: 12px;
+    line-height: 1.6;
+  }
+  .slot-del-confirm {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    font-size: 13px;
+  }
+  .slot-del-confirm.open { display: flex; }
+
+  .source-line {
+    margin-top: 24px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+    font-size: 12px;
+    color: var(--faint);
+  }
+
+  @media (min-width: 820px) {
+    body { padding: 36px 24px 72px; }
+    .wrap { max-width: 740px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>사무엘상 5장</h1>
+    <div class="meta">새번역 · 1–12</div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="화면 전환">
+    <div class="tab-group">
+      <button type="button" class="tab-btn active" data-tab="read" role="tab" aria-selected="true">본문</button>
+      <button type="button" class="tab-btn" data-tab="comm" role="tab" aria-selected="false">주석</button>
+      <button type="button" class="tab-btn" data-tab="memo" role="tab" aria-selected="false">기록</button>
+      <button type="button" class="tab-btn" data-tab="saves" role="tab" aria-selected="false">저장</button>
+    </div>
+    <div class="font-controls" aria-label="글자 크기">
+      <button type="button" class="fs-btn" id="fontDown" aria-label="글자 작게">가-</button>
+      <button type="button" class="fs-btn" id="fontUp" aria-label="글자 크게">가+</button>
+    </div>
+  </nav>
+
+  <!-- 본문 -->
+  <section class="panel active" id="panel-read" role="tabpanel">
+    <div class="hl-bar" aria-label="형광펜">
+      <div class="hl-swatches">
+        <span class="hl-label">형광펜</span>
+        <button type="button" class="swatch active" data-c="yellow" aria-label="노랑"></button>
+        <button type="button" class="swatch" data-c="green" aria-label="연두"></button>
+        <button type="button" class="swatch" data-c="blue" aria-label="하늘"></button>
+        <button type="button" class="swatch" data-c="pink" aria-label="살구"></button>
+        <button type="button" class="swatch" data-c="erase" aria-label="지우기">×</button>
+      </div>
+      <div class="hl-right">
+        <div class="hl-mode" role="group" aria-label="선택 단위">
+          <button type="button" class="hl-mode-btn v-mode-btn active" data-mode="word">단어</button>
+          <button type="button" class="hl-mode-btn v-mode-btn" data-mode="verse">절</button>
+        </div>
+        <button type="button" class="hl-clear-all" id="clearVerseHl">모두 지우기</button>
+      </div>
+    </div>
+    <div class="passage" id="passage"></div>
+    <div class="source-line">성경전서 새번역 · 대한성서공회</div>
+  </section>
+
+  <!-- 주석 -->
+  <section class="panel" id="panel-comm" role="tabpanel">
+    <div class="sub-tabs" role="tablist" aria-label="주석 구분">
+      <button type="button" class="sub-btn active" data-sub="bible" role="tab" aria-selected="true">성경주석</button>
+      <button type="button" class="sub-btn" data-sub="bg" role="tab" aria-selected="false">배경주석</button>
+    </div>
+    <div class="hl-bar" aria-label="주석 형광펜">
+      <div class="hl-swatches">
+        <span class="hl-label">형광펜</span>
+        <button type="button" class="swatch active" data-c="yellow" aria-label="노랑"></button>
+        <button type="button" class="swatch" data-c="green" aria-label="연두"></button>
+        <button type="button" class="swatch" data-c="blue" aria-label="하늘"></button>
+        <button type="button" class="swatch" data-c="pink" aria-label="살구"></button>
+        <button type="button" class="swatch" data-c="erase" aria-label="지우기">×</button>
+      </div>
+      <div class="hl-right">
+        <div class="hl-mode" role="group" aria-label="선택 단위">
+          <button type="button" class="hl-mode-btn c-mode-btn active" data-mode="word">단어</button>
+          <button type="button" class="hl-mode-btn c-mode-btn" data-mode="sent">문장</button>
+        </div>
+        <button type="button" class="hl-clear-all" id="clearCommHl">모두 지우기</button>
+      </div>
+    </div>
+
+    <div class="comm-panel active" id="comm-bible">
+      <div class="comm-entry">
+        <h2>5:1–12 블레셋 사람의 수중에 있는 하나님의 궤</h2>
+        <p>블레셋의 주요 성읍은 모두 다섯 개였는데, 그 중 세 개의 성읍이 5장에서 다루어진다. 즉 아스돗(1절), 가드(8절), 에그론(10절)이다. 블레셋 사람들은 가나안의 신들을 숭배했는데, 다곤은 그 가운데 하나였다(삼손은 블레셋의 다른 주요 성읍인 가사에 있는 다곤 신전을 파괴했다; 삿 16:30을 보라). 고대 근동에서 정복자들이 빼앗은 우상들을 자신의 신전에 놓아 두는 것은 흔한 관습이었다. 의심할 여지없이 그들은 승리자의 신들이 적들의 신들을 패배시켜 사로잡았다고 믿은 것이다. 그래서 블레셋 사람들도 이제 다곤이 여호와를 패배시켜 사로잡았다고 생각했다. 그러나 다곤은 심지어 자신의 신상조차도 통제하지 못한다는 사실이 곧 분명해졌다! 이 우상이 쓰러지는 사건으로 인해 이상한 지역적 미신이 생겨났다(5절). 6절은 마침내 독자에게, 여호와 자신이 아스돗에서 일어난 사건들 속에서 활동하셨다는 사실을 분명히 말해 준다. 거기에 있는 블레셋 사람들은 하나님으로부터 그와 같은 계시를 받지 못했으며, 그래서 그들 스스로 추론해 볼 수밖에 없었다. 그들의 우상이 쓰러진 사건이 그들을 단지 당혹스럽게 했다면, 자신들이 당한 개인적 고난(독종 재앙-역주)으로 인해서는 여호와는 강력하고 행동하는 신이라고 생각하게 되었다. 왜냐하면 언약궤는 그들의 신전에 있었기 때문이다. 그래서 그들은 그 언약궤를 먼저 가드로 보내고, 그 다음에는 에그론으로 보냈다. 그 두 성읍 사람들은 동일한 재앙을 경험했다.</p>
+      </div>
+    </div>
+
+    <div class="comm-panel" id="comm-bg">
+      <div class="comm-entry">
+        <h2>5:1 아스돗</h2>
+        <p>아스돗은 예루살렘 바로 서쪽 해안으로부터 5킬로미터 정도 떨어진 곳이다. 고대의 유적인 텔은 현대 도시에서 남쪽으로 6킬로미터 정도 떨어져 있다. 그 곳에는 81,000평방미터의 성채와 그 아래에 약 40만 평방미터의 성읍이 있는 것이 특징이다. 그 곳은 우가릿 문헌에서 중요한 교역의 중심으로 나오며, 또한 발굴 작업 결과 그 성채에서 대규모의 *후기 청동기 가나안인들의 거주지가 발견되었다. 이 가나안 성읍은 *해양 민족들에 의해 멸망당했다. 그 후 블레셋 사람들이 거주했으며, 블레셋의 다섯 주요 성읍 중 하나가 되었다. 사무엘 시기인 철기 거주지는 X층 지층에 나타나는데, 그 곳은 블레셋 문화에 속한다. 이 시기에 그 성은 탄탄하게 요새화되어 있었으며, 성채로부터 하층 성읍으로 확장해 가고 있었다. 이 지층에서는 아직 신전은 발견되지 않았다.</p>
+      </div>
+      <div class="comm-entry">
+        <h2>5:2 블레셋 신전들</h2>
+        <p>이 시기의 블레셋 신전들은 거룩한 장소였고, 신의 형상을 높은 대 위에 눈에 잘 띄게 진열해 놓았다. 블레셋 신전 건축에 대해 더 알려면 사사기 16:29에 대한 해설을 보라.</p>
+      </div>
+      <div class="comm-entry">
+        <h2>5:2 다곤</h2>
+        <p>다곤이 셈족의 만신전 안에서 중요한 신이었다는 증거는 주전 3000년에 이미 마리 문서에서 찾아볼 수 있다. 앗수르인들은 주전 2000년기 전반기 동안 다곤을 숭배했으며, 우가릿 문헌에서 다곤은 바알 핫두(Baal Haddu)의 아버지라는 위치를 지닌다. 우가릿 성읍에 있는 그의 신전은 바알의 신전보다 컸다. 그렇다면 블레셋인들은 이 신을 에게 해 지역에 있던 고향에서 가져온 것이 아니라, 새로운 땅에 도착해서 받아들인 것이라고 일반적으로 추정된다. 다곤은 종종 곡식의 신 혹은 폭풍의 신으로 여겨지지만, 둘 다 추측일 뿐이다.</p>
+      </div>
+      <div class="comm-entry">
+        <h2>5:2 전승 기념물로서 궤를 신전 안에 둠</h2>
+        <p>이스라엘의 하나님 야웨가 다곤에게 패배하여 포로가 되었다는 것을 나타내기 위해 궤를 신전 안에 두었을 것이다. 야웨의 열등함이 전쟁터에서 드러났으며, 그가 종속되었다는 것이 주인 다곤 앞에서 겸손하게 섬기는 것을 통해 드러났다. 굴욕을 당할 수 있는 상황이 계속될 것이라고 믿었을 수도 있다. 이것은 승리한 왕들이 포로가 된 왕들을 다루는 방법과 매우 유사하다(삿 1:6-7에 대한 해설을 보라). 고대 사회에서는 전승 기념물로 신의 형상을 빼앗아 간 예가 몇 가지 있다. 마르둑의 형상은 하나이 사람들(Hanaeans, 주전 17세기), 엘람 사람들(주전 13세기), 앗수르 사람들(주전 7세기)이 바벨론에서 빼앗아 갔으며, 각 경우에 사람들은 결국 그것을 다시 찾아서 그의 신전에 가져다 놓았다. 게다가 샤마쉬의 형상은 수테 사람들(Suteans)이 십파르(Sippar)에서 빼앗아 갔다(주전 11세기). 주전 8세기와 주전 7세기에 이것은 앗수르인들의 일반적인 관행이었다. 또한 이사야는 바벨론 신들이 포로로 잡혀 가는 운명이 되리라고 예언한다(사 46:1-2). 앗수르 왕 에살핫돈은 적군의 신들을 전리품으로 가지고 가는 것에 대해 말한다.</p>
+      </div>
+      <div class="comm-entry">
+        <h2>5:3–4 엎드러짐, 손, 머리의 중요성</h2>
+        <p>다곤이 반복해서 엎드러지는 것은 야웨께서 패배하거나 열등하거나 종속되지 않았으며 곧 굴욕을 당할 것도 아님을 분명하게 나타낸다. 다곤의 신전에 궤를 둔 것은 굴욕을 주기 위함이었지만, 다곤의 손과 머리가 끊어짐으로써 오히려 다곤의 파멸을 나타냈다. 정복한 적군의 머리는 일반적으로 그가 죽었다는 증거로 진열되었으며(17:51-54을 보라), 손을 끊는 것은 적군의 무력함을 보여 주기 위한 것이었을 뿐 아니라 사상자 수를 세는 한 가지 방법이었다(삿 8:6에 대한 해설을 보라). 한 우가릿 문헌을 보면 전투의 여신 아나트는 그녀가 죽인 적군들의 머리와 손을 전쟁터에서 가져간다. 게다가 형상들이 어떻게 만들어졌는가를 생각해 볼 때 이 일은 쉽게 이해된다. 이 시기 히타이트 족속의 한 기도문을 보면 머리와 손과 발은 금으로 되어 있고 나머지 부분은 은으로 되어 있는 실물 크기의 왕 형상을 제공하겠다고 약속한다. 신들의 형상은 일반적으로 옷을 입고 있었으므로, 보이는 부분에 더 신경을 쓰고 돈을 들였다. 형상들은 종종 한 덩어리로 주조되는 것이 아니라 부분별로 만든 후 장부들(tenons)로 한데 이었다.</p>
+      </div>
+      <div class="comm-entry">
+        <h2>5:5 문지방의 거룩함</h2>
+        <p>문지방은 일반적으로 하나의 돌로 만들었으며, 현관에 놓았고 바닥보다 약간 높게 만들었다. 문지방 바깥쪽 가장자리에 홈을 파서 그것을 축으로 문을 열고 닫았다. 문지방을 높여 문짝이 밖으로 떨어져 나가지 않게 한 것이다. 입구의 통로들은 종종 신성하고도 취약한 것으로 여겨졌다. 문지방을 밟으면 입구의 통로에 출몰하는 마귀들이 들어올 수 있게 된다는 미신적인 믿음이 퍼져 있었다. 아마도 다곤이 겪은 수난에 대해 블레셋인들은 그런 식의 설명을 선호했을 것이다. 수리아로부터 이라크, 중국에까지 이르는 근동과 극동 지역에 그와 비슷한 미신들이 계속 존재해 왔지만, 고대의 이 미신에 관한 정보는 부족하다.</p>
+      </div>
+      <div class="comm-entry">
+        <h2>5:6 블레셋인들의 재앙</h2>
+        <p>본문에서 설치류 동물들과의 연관이 나와 있는 것으로 보아(5:6, 칠십인역에만 보존되어 있는 문장에서; 6:4), 그들이 겪은 괴로움은 전염성이 있는 것으로, 아마도 림프절 페스트(bubonic plague)일 것이다. ‘독종’이라고 번역되어 있는 히브리어는 그 병의 징후인 종기(림프선종)를 나타내는 데 쉽게 사용할 수 있었을 것이다. 하지만 림프절 페스트가 이같이 이른 시기에 고대 근동에서 나타난 적이 있는지에 대해서는 약간의 의문이 있다. 그래서 다른 사람들은 그 역병을 세균성 이질로 이해해야 한다고 주장해 왔다. 그 병은 생쥐에게 감염된 음식을 통해 전염될 수 있다. 하지만 이것이 옳다면 종기와의 관련은 분명하지 않다.</p>
+      </div>
+      <div class="comm-entry">
+        <h2>5:8 다섯 성의 방백들</h2>
+        <p>블레셋의 다섯 방백은 동일한 권위를 가지고 있는 듯하다. 그들을 묘사하는 데 사용된 용어는 블레셋 용어인 듯하며, 대부분의 학자들은 그것이 *해양 민족들의 언어(헬라어 혹은 다른 인도-유럽어)에 어원을 두고 있다고 생각한다. 더 많은 정보를 얻기까지는 좀더 분명한 정치적 분석을 제시하는 것이 불가능하다.</p>
+      </div>
+      <div class="comm-entry">
+        <h2>5:8 가드</h2>
+        <p>가드는 잠정적으로 텔 미크네/에그론(Tell Miqne/Ekron)에서 남쪽으로 8킬로미터 떨어진 텔 에스-사피(Tell es-Safi)로 여겨져 왔다. 그것은 블레셋의 다섯 주요 성읍 중 유다와 가장 가깝다. 이 장소는 거의 발굴되지 않았다. 하지만 거기에 *철기 시대의 유물이 있다는 사실은 확정되었다. 그 성은 해안 평야에서 예루살렘을 둘러싸고 있는 산지로 이르는 주요 통로 중 하나인 엘라 골짜기 옆에 위치하고 있었다.</p>
+      </div>
+      <div class="comm-entry">
+        <h2>5:10 에그론</h2>
+        <p>에그론은 소렉 골짜기에 있는 텔 미크네인데, 예루살렘 남서쪽으로 약 32킬로미터, 지중해로부터 약 24킬로미터 떨어진 곳이다. 약 16만 평방미터의 하층 도시와, 약 4만 평방미터의 상층 텔 그리고 약 1만 평방미터의 성채로 되어 있다. 1980년대 초에 이루어진 발굴들로 이 성읍에 대해 상당히 자세히 알게 되었는데, 이 곳은 분열 왕국 시대 무렵에는 올리브유 생산으로 유명했다(100개 이상의 가공 공장이 있었다). 1996년에 이 곳에서 발견된 한 비문(주전 7세기의 것)은 페니키아 필기체 활자를 사용한 서부 셈족어의 블레셋 방언에 대한 최초의 예다. 이 시기에 에그론은 두께 3미터 이상인 진흙 벽돌 성벽으로 요새를 쌓아놓았다. 이 시기의 커다란 공공 건물(750평방미터 이상)이 발굴되었는데, 고고학자들은 이 곳이 왕궁과 신전의 복합 건물이었다고 믿는다. 그들이 옳다면, 이 곳은 궤가 있었던 곳이자 지도자들이 만났던 건물일 것이다.</p>
+      </div>
+    </div>
+    <div class="source-line">출처: IVP 성경주석 · IVP 성경배경주석 (제공 자료 정리)</div>
+  </section>
+
+  <!-- 기록 -->
+  <section class="panel" id="panel-memo" role="tabpanel">
+    <div class="chapter-title-wrap">
+      <div class="section-title">5장 제목</div>
+      <input type="text" id="customTitle" class="memo-area" placeholder="나만의 제목을 적어 보세요">
+    </div>
+    <div class="sub-tabs" id="paraTabs" role="tablist" aria-label="문단 선택"></div>
+    <div class="p-del-confirm" id="paraDelConfirm" role="alert">
+      <span id="paraDelMsg">마지막 문단 내용을 지우고 삭제할까요?</span>
+      <div class="p-del-actions">
+        <button type="button" id="paraDelCancel">취소</button>
+        <button type="button" class="danger" id="paraDelOk">삭제</button>
+      </div>
+    </div>
+    <div id="paraPanels"></div>
+
+    <div class="save-foot">
+      <span id="saveStatus"></span>
+      <span id="exportStatus"></span>
+    </div>
+
+    <div class="action-single">
+      <button type="button" class="act-btn primary" id="copyAllBtn">적은 글 전체 복사</button>
+    </div>
+    <div class="copy-preview" id="copyPreviewWrap">
+      <textarea id="copyPreview" class="memo-area" rows="8" readonly></textarea>
+      <div class="note-small">위 칸을 길게 눌러 전체 선택 후 복사할 수 있어요.</div>
+    </div>
+
+    <div class="code-box">
+      <div class="code-title">내 기록 백업 (제목 · 형광펜 · 문단 전체)</div>
+      <div class="code-actions">
+        <button type="button" class="act-btn" id="exportCodeBtn">기록 코드 복사</button>
+        <button type="button" class="act-btn" id="toggleImportBtn">기록 코드 불러오기</button>
+      </div>
+      <div class="copy-preview" id="codeWrap">
+        <textarea id="codeArea" class="memo-area code-area" rows="4" placeholder="여기에 저장해 둔 기록 코드(BSM1:...)를 붙여 넣으세요"></textarea>
+        <div class="code-import-row" id="codeImportRow" style="display:none;">
+          <button type="button" class="code-mini-btn" id="codeCancelBtn">닫기</button>
+          <button type="button" class="code-mini-btn primary" id="codeApplyBtn">불러오기 적용</button>
+        </div>
+        <div class="note-small" id="codeHint">다른 기기로 옮기거나 백업할 때, 코드를 카톡이나 메모장에 붙여 두었다가 불러오세요.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 저장 목록 -->
+  <section class="panel" id="panel-saves" role="tabpanel">
+    <div class="save-slot-head">
+      <div class="section-title" style="margin:0;">저장 목록</div>
+      <span id="slotStatus" style="font-size:12px;color:var(--quiet);"></span>
+    </div>
+    <div class="save-slot-actions" id="saveSlotActions">
+      <button type="button" class="act-btn primary" id="saveNewSlotBtn">현재 내용 새로 저장</button>
+      <button type="button" class="act-btn" id="overwriteSlotBtn" style="display:none;">열어 둔 기록에 덮어쓰기</button>
+    </div>
+    <div class="slot-del-confirm" id="slotDelConfirm" role="alert">
+      <span id="slotDelMsg">이 저장 기록을 삭제할까요?</span>
+      <div class="p-del-actions">
+        <button type="button" id="slotDelCancel">취소</button>
+        <button type="button" class="danger" id="slotDelOk">삭제</button>
+      </div>
+    </div>
+    <div class="save-list" id="saveList"></div>
+    <div class="note-small" style="margin-top:16px;">이 기기 브라우저에 자동 저장되고, 저장해 둔 기록을 클릭해 바로 열어 볼 수 있어요. 다른 기기로 옮기거나 백업할 때는 `기록` 탭의 기록 코드를 이용해 주세요.</div>
+  </section>
+</div>
+
+<script>
+(function () {
+  var VERSES = [
+    [1, "블레셋 사람들은 하나님의 궤를 빼앗아서, 에벤에셀에서 아스돗으로 가져 갔다."],
+    [2, "블레셋 사람들은 하나님의 궤를 다곤 신전으로 가지고 들어가서, 다곤 신상 곁에 세워 놓았다."],
+    [3, "그 다음날 아스돗 사람들이 아침에 일찍 일어나서 보니, 다곤이 주님의 궤 앞에 엎어져 땅바닥에 얼굴을 박고 있었다. 그들은 다곤을 들어서 세운 다음에, 제자리에 다시 가져다 놓았다."],
+    [4, "그 다음날도 그들이 아침 일찍 일어나서 가 보니, 다곤이 또 주님의 궤 앞에 엎어져서 땅바닥에 얼굴을 박고 있었다. 다곤의 머리와 두 팔목이 부러져서 문지방 위에 나뒹굴었고, 다곤은 몸통만 남아 있었다."],
+    [5, "그래서 오늘날까지도 다곤의 제사장들과 다곤 신전에서 예배하는 사람들은, 아스돗에 있는 다곤 신전에 들어갈 때에, 문지방 위를 밟지 않고 넘어서 들어간다."],
+    [6, "주님께서 아스돗 사람들을 무섭게 내리치셨다. 주님께서 그들에게 악성 종양 재앙을 내리셔서, 아스돗과 그 지역 사람들을 망하게 하셨다."],
+    [7, "아스돗 사람들이 이것을 보고 \"이스라엘의 신이 우리와 우리의 신 다곤을 무섭게 내리치니, 그 신의 궤를 우리가 있는 곳에 두어서는 안 되겠다\" 하고 말하면서,"],
+    [8, "사람을 보내어 블레셋 통치자들을 모두 불러모아 놓고, 이스라엘 신의 궤를 어떻게 해야 좋을지를 물었다. 블레셋 통치자들이 이스라엘 신의 궤를 가드로 옮기자고 하였으므로, 아스돗 사람들은 이스라엘 신의 궤를 가드로 옮겼다."],
+    [9, "아스돗 사람들이 그 궤를 가드로 옮긴 뒤에, 주님께서 또 그 성읍을 내리쳐서, 사람들이 큰 혼란에 빠졌다. 주님께서 그 성읍의 사람들을, 어린 아이나 노인이나 할 것 없이 모두 쳐서, 악성 종양이 생기게 하셨다."],
+    [10, "그러자 그들이 하나님의 궤를 에그론으로 보냈다. 그러나 하나님의 궤가 에그론에 이르렀을 때에, 에그론 주민들은 \"아스돗 사람들이 이스라엘 신의 궤를 우리에게로 가져 와서 우리와 우리 백성을 죽이려고 한다\" 하면서 울부짖었다."],
+    [11, "그래서 그들은 또 사람들을 보내어 블레셋 통치자들을 모두 불러모아 놓고 \"이스라엘 신의 궤를 돌려 보내어, 그 있던 자리로 돌아가게 하고, 우리와 우리 백성이 죽지 않게 해주시오!\" 하고 요청하였다. 하나님이 거기에서 그들을 그렇게 무섭게 내리치셨기 때문에, 온 성읍 사람들이 죽을 지경에 이르러, 큰 혼란에 빠졌다."],
+    [12, "죽지 않은 사람들은 악성 종양이 생겨서, 온 성읍에서 비명소리가 하늘에 사무쳤다."]
+  ];
+
+  function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function safeRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  // Shared active highlighter color across 본문 & 주석
+  var activeColor = safeGet("bsm_1sam5_hl_color") || "yellow";
+  var allSwatches = document.querySelectorAll(".swatch");
+  function syncSwatches() {
+    allSwatches.forEach(function (sw) {
+      sw.classList.toggle("active", sw.getAttribute("data-c") === activeColor);
+    });
+  }
+  syncSwatches();
+  allSwatches.forEach(function (sw) {
+    sw.addEventListener("click", function () {
+      activeColor = sw.getAttribute("data-c");
+      safeSet("bsm_1sam5_hl_color", activeColor);
+      syncSwatches();
+    });
+  });
+
+  function applyHighlightToggle(el, storageKey) {
+    var cur = el.getAttribute("data-hl") || "";
+    if (activeColor === "erase" || cur === activeColor) {
+      el.removeAttribute("data-hl");
+      safeRemove(storageKey);
+    } else {
+      el.setAttribute("data-hl", activeColor);
+      safeSet(storageKey, activeColor);
+    }
+  }
+
+  // Highlight unit modes (default: 단어)
+  var verseMode = "word";
+  try {
+    var savedVM = sessionStorage.getItem("bsm_1sam5_v_hl_mode");
+    if (savedVM === "word" || savedVM === "verse") verseMode = savedVM;
+  } catch (e) {}
+  var vModeBtns = document.querySelectorAll(".v-mode-btn");
+  function syncVMode() {
+    vModeBtns.forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-mode") === verseMode);
+    });
+  }
+  syncVMode();
+  vModeBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      verseMode = b.getAttribute("data-mode");
+      syncVMode();
+      try { sessionStorage.setItem("bsm_1sam5_v_hl_mode", verseMode); } catch (e) {}
+    });
+  });
+
+  var commMode = "word";
+  try {
+    var savedCM = sessionStorage.getItem("bsm_1sam5_c_hl_mode");
+    if (savedCM === "word" || savedCM === "sent") commMode = savedCM;
+  } catch (e) {}
+  var cModeBtns = document.querySelectorAll(".c-mode-btn");
+  function syncCMode() {
+    cModeBtns.forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-mode") === commMode);
+    });
+  }
+  syncCMode();
+  cModeBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      commMode = b.getAttribute("data-mode");
+      syncCMode();
+      try { sessionStorage.setItem("bsm_1sam5_c_hl_mode", commMode); } catch (e) {}
+    });
+  });
+
+  function appendWordSpans(parent, text, keyPrefix, targetList, getMode) {
+    var tokens = text.split(/(\s+)/);
+    var wi = 0;
+    tokens.forEach(function (tok) {
+      if (!tok) return;
+      if (/^\s+$/.test(tok)) {
+        parent.appendChild(document.createTextNode(tok));
+        return;
+      }
+      var key = keyPrefix + wi;
+      wi += 1;
+      var wSpan = document.createElement("span");
+      wSpan.className = "hl-word";
+      wSpan.textContent = tok;
+      var saved = safeGet(key);
+      if (saved) wSpan.setAttribute("data-hl", saved);
+      wSpan.addEventListener("click", function (ev) {
+        if (getMode() === "word") {
+          ev.stopPropagation();
+          applyHighlightToggle(wSpan, key);
+        }
+      });
+      targetList.push({ el: wSpan, key: key });
+      parent.appendChild(wSpan);
+    });
+  }
+
+  var passage = document.getElementById("passage");
+  var verseEls = [];
+  var verseWordEls = [];
+  VERSES.forEach(function (pair) {
+    var n = pair[0], t = pair[1];
+    var key = "bsm_1sam5_hl_v_" + n;
+    var row = document.createElement("div");
+    row.className = "verse";
+    var savedColor = safeGet(key);
+    if (savedColor) row.setAttribute("data-hl", savedColor);
+    var vnum = document.createElement("span");
+    vnum.className = "vnum";
+    vnum.textContent = String(n);
+    var vtext = document.createElement("p");
+    vtext.className = "vtext";
+    appendWordSpans(vtext, t, "bsm_1sam5_hl_vw_" + n + "_", verseWordEls, function () { return verseMode; });
+    row.appendChild(vnum);
+    row.appendChild(vtext);
+    row.addEventListener("click", function () {
+      if (verseMode === "verse") {
+        applyHighlightToggle(row, key);
+      }
+    });
+    vnum.addEventListener("click", function (ev) {
+      if (verseMode === "word") {
+        ev.stopPropagation();
+        applyHighlightToggle(row, key);
+      }
+    });
+    verseEls.push({ el: row, key: key });
+    passage.appendChild(row);
+  });
+
+  document.getElementById("clearVerseHl").addEventListener("click", function () {
+    verseEls.forEach(function (item) {
+      item.el.removeAttribute("data-hl");
+      safeRemove(item.key);
+    });
+    verseWordEls.forEach(function (item) {
+      item.el.removeAttribute("data-hl");
+      safeRemove(item.key);
+    });
+  });
+
+  // Wrap every sentence & word in commentary paragraphs for tap-to-highlight
+  var commSentEls = [];
+  var commWordEls = [];
+  var commParas = document.querySelectorAll("#panel-comm .comm-entry p");
+  commParas.forEach(function (p, pi) {
+    var text = p.textContent;
+    var sentences = text.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g) || [text];
+    p.textContent = "";
+    sentences.forEach(function (s, si) {
+      var trimmed = s.replace(/\s+$/, "");
+      var trail = s.slice(trimmed.length);
+      var key = "bsm_1sam5_hl_c_" + pi + "_" + si;
+      var span = document.createElement("span");
+      span.className = "hl-sent";
+      appendWordSpans(span, trimmed, "bsm_1sam5_hl_cw_" + pi + "_" + si + "_", commWordEls, function () { return commMode; });
+      var saved = safeGet(key);
+      if (saved) span.setAttribute("data-hl", saved);
+      span.addEventListener("click", function () {
+        if (commMode === "sent") {
+          applyHighlightToggle(span, key);
+        }
+      });
+      commSentEls.push({ el: span, key: key });
+      p.appendChild(span);
+      if (trail) p.appendChild(document.createTextNode(trail));
+    });
+  });
+
+  document.getElementById("clearCommHl").addEventListener("click", function () {
+    commSentEls.forEach(function (item) {
+      item.el.removeAttribute("data-hl");
+      safeRemove(item.key);
+    });
+    commWordEls.forEach(function (item) {
+      item.el.removeAttribute("data-hl");
+      safeRemove(item.key);
+    });
+  });
+
+  // Main tabs
+  var tabBtns = document.querySelectorAll(".tab-btn");
+  var panels = {
+    read: document.getElementById("panel-read"),
+    comm: document.getElementById("panel-comm"),
+    memo: document.getElementById("panel-memo"),
+    saves: document.getElementById("panel-saves")
+  };
+  function activate(name) {
+    tabBtns.forEach(function (b) {
+      var on = b.getAttribute("data-tab") === name;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    Object.keys(panels).forEach(function (k) {
+      panels[k].classList.toggle("active", k === name);
+    });
+    try { sessionStorage.setItem("bsm_1sam5_v3_tab", name); } catch (e) {}
+  }
+  tabBtns.forEach(function (b) {
+    b.addEventListener("click", function () { activate(b.getAttribute("data-tab")); });
+  });
+  try {
+    var last = sessionStorage.getItem("bsm_1sam5_v3_tab");
+    if (last && panels[last]) activate(last);
+  } catch (e) {}
+
+  // Commentary sub-tabs
+  var subBtns = document.querySelectorAll('#panel-comm .sub-btn');
+  var subPanels = {
+    bible: document.getElementById("comm-bible"),
+    bg: document.getElementById("comm-bg")
+  };
+  subBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var s = b.getAttribute("data-sub");
+      subBtns.forEach(function (x) {
+        var on = x.getAttribute("data-sub") === s;
+        x.classList.toggle("active", on);
+        x.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      Object.keys(subPanels).forEach(function (k) {
+        subPanels[k].classList.toggle("active", k === s);
+      });
+    });
+  });
+
+  // Font size
+  var fs = 16.5;
+  try {
+    var sfs = parseFloat(sessionStorage.getItem("bsm_1sam5_v3_fs"));
+    if (sfs >= 14 && sfs <= 22) fs = sfs;
+  } catch (e) {}
+  function applyFs() { document.documentElement.style.setProperty("--verse-size", fs + "px"); }
+  applyFs();
+  document.getElementById("fontDown").addEventListener("click", function () {
+    fs = Math.max(14, fs - 1.5); applyFs();
+    try { sessionStorage.setItem("bsm_1sam5_v3_fs", String(fs)); } catch (e) {}
+  });
+  document.getElementById("fontUp").addEventListener("click", function () {
+    fs = Math.min(22, fs + 1.5); applyFs();
+    try { sessionStorage.setItem("bsm_1sam5_v3_fs", String(fs)); } catch (e) {}
+  });
+
+  // Dynamic paragraphs (default 1, add with +, remove last with -)
+  var FIELD_KEYS = ["title", "interp", "summary", "med"];
+  var FIELD_META = [
+    ["title", "문단", "input", 0],
+    ["interp", "해석", "textarea", 4],
+    ["summary", "내용정리", "textarea", 4],
+    ["med", "묵상", "textarea", 5]
+  ];
+  var COUNT_KEY = "bsm_1sam5_v4_p_count";
+  var ACTIVE_P_KEY = "bsm_1sam5_v4_p";
+  var TITLE_KEY = "bsm_1sam5_custom_title";
+  var customTitleEl = document.getElementById("customTitle");
+  var savedCustomTitle = safeGet(TITLE_KEY);
+  if (savedCustomTitle !== null) customTitleEl.value = savedCustomTitle;
+  customTitleEl.addEventListener("input", function () {
+    safeSet(TITLE_KEY, customTitleEl.value);
+    statusEl.textContent = "저장됨";
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () { statusEl.textContent = ""; }, 1600);
+  });
+
+  function paraHasData(n) {
+    for (var i = 0; i < FIELD_KEYS.length; i++) {
+      var v = safeGet("bsm_1sam5_v4_p" + n + "_" + FIELD_KEYS[i]);
+      if (v && v.trim()) return true;
+    }
+    return false;
+  }
+
+  function detectInitialCount() {
+    var savedCount = parseInt(safeGet(COUNT_KEY) || "", 10);
+    var count = (savedCount >= 1 && savedCount <= 50) ? savedCount : 1;
+    // Keep any legacy/already-saved paragraphs visible automatically
+    for (var n = 1; n <= 20; n++) {
+      if (paraHasData(n) && n > count) count = n;
+    }
+    return count;
+  }
+
+  var paraCount = detectInitialCount();
+  var activePara = 1;
+  try {
+    var savedActive = parseInt(sessionStorage.getItem(ACTIVE_P_KEY) || "", 10);
+    if (savedActive >= 1 && savedActive <= paraCount) activePara = savedActive;
+  } catch (e) {}
+
+  var paraTabsEl = document.getElementById("paraTabs");
+  var paraPanelsEl = document.getElementById("paraPanels");
+  var paraDelConfirmEl = document.getElementById("paraDelConfirm");
+  var paraDelMsgEl = document.getElementById("paraDelMsg");
+  var statusEl = document.getElementById("saveStatus");
+  var exportStatusEl = document.getElementById("exportStatus");
+  var timer = null;
+  var expTimer = null;
+
+  function showExportMsg(msg) {
+    exportStatusEl.textContent = msg;
+    if (expTimer) clearTimeout(expTimer);
+    expTimer = setTimeout(function () { exportStatusEl.textContent = ""; }, 2600);
+  }
+
+  function buildExportText() {
+    var ct = customTitleEl.value.trim();
+    var parts = ["[믿음숲 BSM · 사무엘상 5장" + (ct ? " — " + ct : "") + "]"];
+    for (var n = 1; n <= paraCount; n++) {
+      var title = (safeGet("bsm_1sam5_v4_p" + n + "_title") || "").trim();
+      var interp = (safeGet("bsm_1sam5_v4_p" + n + "_interp") || "").trim();
+      var summary = (safeGet("bsm_1sam5_v4_p" + n + "_summary") || "").trim();
+      var med = (safeGet("bsm_1sam5_v4_p" + n + "_med") || "").trim();
+      if (!title && !interp && !summary && !med) continue;
+      parts.push("");
+      parts.push("■ 문단 " + n + (title ? " — " + title : ""));
+      if (interp) parts.push("[해석]\n" + interp);
+      if (summary) parts.push("[내용정리]\n" + summary);
+      if (med) parts.push("[묵상]\n" + med);
+    }
+    if (parts.length === 1) {
+      parts.push("\n작성된 내용이 아직 없습니다.");
+    }
+    return parts.join("\n");
+  }
+
+  function refreshDownloadHref() {}
+
+  function selectPara(n) {
+    activePara = n;
+    paraDelConfirmEl.classList.remove("open");
+    var btns = paraTabsEl.querySelectorAll(".p-btn");
+    btns.forEach(function (x) {
+      var on = parseInt(x.getAttribute("data-p"), 10) === n;
+      x.classList.toggle("active", on);
+      x.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    for (var i = 1; i <= paraCount; i++) {
+      var panel = document.getElementById("p-panel-" + i);
+      if (panel) panel.classList.toggle("active", i === n);
+    }
+    try { sessionStorage.setItem(ACTIVE_P_KEY, String(n)); } catch (e) {}
+  }
+
+  function createParaPanel(n) {
+    var wrap = document.createElement("div");
+    wrap.className = "comm-panel" + (n === activePara ? " active" : "");
+    wrap.id = "p-panel-" + n;
+    FIELD_META.forEach(function (meta) {
+      var k = meta[0], label = meta[1], tag = meta[2], rows = meta[3];
+      var block = document.createElement("div");
+      block.className = "section-block";
+      var title = document.createElement("div");
+      title.className = "section-title";
+      title.textContent = label;
+      var ctrl = document.createElement(tag);
+      ctrl.id = "p" + n + "_" + k;
+      ctrl.className = "memo-area";
+      if (tag === "input") {
+        ctrl.type = "text";
+        ctrl.style.padding = "10px 14px";
+        ctrl.style.minHeight = "44px";
+        ctrl.placeholder = "";
+      } else {
+        ctrl.rows = rows;
+      }
+      var storageKey = "bsm_1sam5_v4_p" + n + "_" + k;
+      var saved = safeGet(storageKey);
+      if (saved !== null) ctrl.value = saved;
+      ctrl.addEventListener("input", function () {
+        safeSet(storageKey, ctrl.value);
+        refreshDownloadHref();
+        statusEl.textContent = "저장됨";
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(function () { statusEl.textContent = ""; }, 1600);
+      });
+      block.appendChild(title);
+      block.appendChild(ctrl);
+      wrap.appendChild(block);
+    });
+    return wrap;
+  }
+
+  function removeLastParagraph() {
+    if (paraCount <= 1) return;
+    var removed = paraCount;
+    FIELD_KEYS.forEach(function (k) {
+      safeRemove("bsm_1sam5_v4_p" + removed + "_" + k);
+    });
+    paraCount -= 1;
+    safeSet(COUNT_KEY, String(paraCount));
+    if (activePara > paraCount) activePara = paraCount;
+    paraDelConfirmEl.classList.remove("open");
+    renderParagraphs();
+    refreshDownloadHref();
+  }
+
+  function renderParagraphs() {
+    paraTabsEl.textContent = "";
+    paraPanelsEl.textContent = "";
+    for (var n = 1; n <= paraCount; n++) {
+      (function (idx) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sub-btn p-btn" + (idx === activePara ? " active" : "");
+        btn.setAttribute("data-p", String(idx));
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", idx === activePara ? "true" : "false");
+        btn.textContent = "문단 " + idx;
+        btn.addEventListener("click", function () { selectPara(idx); });
+        paraTabsEl.appendChild(btn);
+      })(n);
+      paraPanelsEl.appendChild(createParaPanel(n));
+    }
+
+    var addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "p-ctrl-btn";
+    addBtn.setAttribute("aria-label", "문단 추가");
+    addBtn.textContent = "+";
+    addBtn.addEventListener("click", function () {
+      paraDelConfirmEl.classList.remove("open");
+      paraCount += 1;
+      activePara = paraCount;
+      safeSet(COUNT_KEY, String(paraCount));
+      try { sessionStorage.setItem(ACTIVE_P_KEY, String(activePara)); } catch (e) {}
+      renderParagraphs();
+      refreshDownloadHref();
+    });
+    paraTabsEl.appendChild(addBtn);
+
+    if (paraCount > 1) {
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "p-ctrl-btn";
+      delBtn.setAttribute("aria-label", "마지막 문단 삭제");
+      delBtn.textContent = "−";
+      delBtn.addEventListener("click", function () {
+        if (paraHasData(paraCount)) {
+          paraDelMsgEl.textContent = "문단 " + paraCount + " 내용을 지우고 삭제할까요?";
+          paraDelConfirmEl.classList.add("open");
+        } else {
+          removeLastParagraph();
+        }
+      });
+      paraTabsEl.appendChild(delBtn);
+    }
+  }
+
+  document.getElementById("paraDelCancel").addEventListener("click", function () {
+    paraDelConfirmEl.classList.remove("open");
+  });
+  document.getElementById("paraDelOk").addEventListener("click", function () {
+    removeLastParagraph();
+  });
+
+  renderParagraphs();
+  refreshDownloadHref();
+
+  document.getElementById("copyAllBtn").addEventListener("click", function () {
+    var txt = buildExportText();
+    var wrap = document.getElementById("copyPreviewWrap");
+    var prev = document.getElementById("copyPreview");
+    prev.value = txt;
+    wrap.classList.add("open");
+    try { prev.focus(); prev.select(); prev.setSelectionRange(0, txt.length); } catch (e) {}
+    var copied = false;
+    try {
+      if (document.execCommand && document.execCommand("copy")) copied = true;
+    } catch (e) {}
+    if (copied) {
+      showExportMsg("복사됨");
+    } else {
+      showExportMsg("아래 칸에서 복사하세요");
+    }
+  });
+
+  // Record code export/import (BSM1:base64(utf8 json)) — works even on view-only links
+  function utf8ToB64(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function b64ToUtf8(b64) {
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function collectHlMap(list) {
+    var map = {};
+    list.forEach(function (item) {
+      var v = item.el.getAttribute("data-hl");
+      if (v) map[item.key] = v;
+    });
+    return map;
+  }
+
+  function buildRecordCode() {
+    var paras = [];
+    for (var n = 1; n <= paraCount; n++) {
+      var obj = {};
+      FIELD_KEYS.forEach(function (k) {
+        var v = safeGet("bsm_1sam5_v4_p" + n + "_" + k);
+        if (v) obj[k] = v;
+      });
+      paras.push(obj);
+    }
+    var payload = {
+      v: 1,
+      ch: "1sam5",
+      t: customTitleEl.value.trim(),
+      p: paras,
+      hl: Object.assign(
+        {},
+        collectHlMap(verseEls),
+        collectHlMap(verseWordEls),
+        collectHlMap(commSentEls),
+        collectHlMap(commWordEls)
+      )
+    };
+    return "BSM1:" + utf8ToB64(JSON.stringify(payload));
+  }
+
+  function applyHighlightMap(list, map) {
+    list.forEach(function (item) {
+      var c = map && map[item.key];
+      if (c === "yellow" || c === "green" || c === "blue" || c === "pink") {
+        item.el.setAttribute("data-hl", c);
+        safeSet(item.key, c);
+      } else {
+        item.el.removeAttribute("data-hl");
+        safeRemove(item.key);
+      }
+    });
+  }
+
+  var codeWrap = document.getElementById("codeWrap");
+  var codeArea = document.getElementById("codeArea");
+  var codeImportRow = document.getElementById("codeImportRow");
+  var codeHint = document.getElementById("codeHint");
+
+  document.getElementById("exportCodeBtn").addEventListener("click", function () {
+    var code = buildRecordCode();
+    codeArea.value = code;
+    codeArea.readOnly = true;
+    codeImportRow.style.display = "none";
+    codeHint.textContent = "이 코드를 복사해 카톡 '나에게 보내기'나 메모장에 붙여 두세요. 다음에 다시 열어 불러올 수 있어요.";
+    codeWrap.classList.add("open");
+    try { codeArea.focus(); codeArea.select(); codeArea.setSelectionRange(0, code.length); } catch (e) {}
+    var copied = false;
+    try {
+      if (document.execCommand && document.execCommand("copy")) copied = true;
+    } catch (e) {}
+    showExportMsg(copied ? "기록 코드 복사됨" : "아래 코드를 복사하세요");
+  });
+
+  document.getElementById("toggleImportBtn").addEventListener("click", function () {
+    codeArea.value = "";
+    codeArea.readOnly = false;
+    codeImportRow.style.display = "flex";
+    codeHint.textContent = "저장해 둔 BSM1:... 코드를 붙여 넣고 [불러오기 적용]을 눌러 주세요.";
+    codeWrap.classList.add("open");
+    try { codeArea.focus(); } catch (e) {}
+  });
+
+  document.getElementById("codeCancelBtn").addEventListener("click", function () {
+    codeWrap.classList.remove("open");
+  });
+
+  document.getElementById("codeApplyBtn").addEventListener("click", function () {
+    var raw = codeArea.value.trim().replace(/\s+/g, "");
+    if (!raw || raw.indexOf("BSM1:") !== 0) {
+      showExportMsg("올바른 BSM1: 코드가 아니에요");
+      return;
+    }
+    try {
+      var data = JSON.parse(b64ToUtf8(raw.slice(5)));
+      if (!data || !Array.isArray(data.p)) throw new Error("bad");
+      // Clear previous paragraph fields up to max(paraCount, 20)
+      var clearMax = Math.max(paraCount, data.p.length, 20);
+      for (var i = 1; i <= clearMax; i++) {
+        FIELD_KEYS.forEach(function (k) {
+          safeRemove("bsm_1sam5_v4_p" + i + "_" + k);
+        });
+      }
+      var newTitle = typeof data.t === "string" ? data.t : "";
+      customTitleEl.value = newTitle;
+      safeSet(TITLE_KEY, newTitle);
+      paraCount = Math.max(1, Math.min(50, data.p.length));
+      safeSet(COUNT_KEY, String(paraCount));
+      for (var n = 1; n <= paraCount; n++) {
+        var obj = data.p[n - 1] || {};
+        FIELD_KEYS.forEach(function (k) {
+          if (typeof obj[k] === "string" && obj[k]) {
+            safeSet("bsm_1sam5_v4_p" + n + "_" + k, obj[k]);
+          }
+        });
+      }
+      activePara = 1;
+      renderParagraphs();
+      var hl = data.hl && typeof data.hl === "object" ? data.hl : {};
+      applyHighlightMap(verseEls, hl);
+      applyHighlightMap(verseWordEls, hl);
+      applyHighlightMap(commSentEls, hl);
+      applyHighlightMap(commWordEls, hl);
+      codeWrap.classList.remove("open");
+      showExportMsg("기록 불러오기 완료!");
+    } catch (e) {
+      showExportMsg("코드를 읽지 못했어요");
+    }
+  });
+
+  // Saved slots list (저장 탭) — one localStorage key per snapshot
+  var SLOT_IDS_KEY = "bsm_saves_ids";
+  var SLOT_PREFIX = "bsm_save_";
+  var ACTIVE_SLOT_KEY = "bsm_active_slot";
+  var saveListEl = document.getElementById("saveList");
+  var saveSlotActionsEl = document.getElementById("saveSlotActions");
+  var overwriteSlotBtn = document.getElementById("overwriteSlotBtn");
+  var slotStatusEl = document.getElementById("slotStatus");
+  var slotDelConfirmEl = document.getElementById("slotDelConfirm");
+  var slotDelMsgEl = document.getElementById("slotDelMsg");
+  var pendingDelId = null;
+  var slotTimer = null;
+  var activeSlotId = "";
+  try { activeSlotId = sessionStorage.getItem(ACTIVE_SLOT_KEY) || ""; } catch (e) {}
+
+  function showSlotMsg(msg) {
+    slotStatusEl.textContent = msg;
+    if (slotTimer) clearTimeout(slotTimer);
+    slotTimer = setTimeout(function () { slotStatusEl.textContent = ""; }, 2400);
+  }
+
+  function getSlotIds() {
+    var raw = safeGet(SLOT_IDS_KEY) || "";
+    if (!raw) return [];
+    return raw.split(",").filter(Boolean);
+  }
+
+  function setSlotIds(ids) {
+    safeSet(SLOT_IDS_KEY, ids.join(","));
+  }
+
+  function formatNow() {
+    var d = new Date();
+    var m = d.getMonth() + 1;
+    var day = d.getDate();
+    var h = String(d.getHours()).padStart(2, "0");
+    var min = String(d.getMinutes()).padStart(2, "0");
+    return m + "/" + day + " " + h + ":" + min;
+  }
+
+  function buildSnapshotObj() {
+    var paras = [];
+    for (var n = 1; n <= paraCount; n++) {
+      var obj = {};
+      FIELD_KEYS.forEach(function (k) {
+        var v = safeGet("bsm_1sam5_v4_p" + n + "_" + k);
+        if (v) obj[k] = v;
+      });
+      paras.push(obj);
+    }
+    return {
+      ch: "1sam5",
+      chLabel: "사무엘상 5장",
+      t: customTitleEl.value.trim(),
+      at: formatNow(),
+      p: paras,
+      hl: Object.assign(
+        {},
+        collectHlMap(verseEls),
+        collectHlMap(verseWordEls),
+        collectHlMap(commSentEls),
+        collectHlMap(commWordEls)
+      )
+    };
+  }
+
+  function loadSnapshotObj(data, id) {
+    var clearMax = Math.max(paraCount, (data.p || []).length, 20);
+    for (var i = 1; i <= clearMax; i++) {
+      FIELD_KEYS.forEach(function (k) {
+        safeRemove("bsm_1sam5_v4_p" + i + "_" + k);
+      });
+    }
+    var newTitle = typeof data.t === "string" ? data.t : "";
+    customTitleEl.value = newTitle;
+    safeSet(TITLE_KEY, newTitle);
+    var pArr = Array.isArray(data.p) ? data.p : [{}];
+    paraCount = Math.max(1, Math.min(50, pArr.length));
+    safeSet(COUNT_KEY, String(paraCount));
+    for (var n = 1; n <= paraCount; n++) {
+      var obj = pArr[n - 1] || {};
+      FIELD_KEYS.forEach(function (k) {
+        if (typeof obj[k] === "string" && obj[k]) {
+          safeSet("bsm_1sam5_v4_p" + n + "_" + k, obj[k]);
+        }
+      });
+    }
+    activePara = 1;
+    renderParagraphs();
+    var hl = data.hl && typeof data.hl === "object" ? data.hl : {};
+    applyHighlightMap(verseEls, hl);
+    applyHighlightMap(verseWordEls, hl);
+    applyHighlightMap(commSentEls, hl);
+    applyHighlightMap(commWordEls, hl);
+    activeSlotId = id || "";
+    try { sessionStorage.setItem(ACTIVE_SLOT_KEY, activeSlotId); } catch (e) {}
+    renderSaveSlots();
+    activate("memo");
+    showExportMsg("불러옴");
+  }
+
+  function previewOfSnapshot(data) {
+    var arr = Array.isArray(data.p) ? data.p : [];
+    for (var i = 0; i < arr.length; i++) {
+      var o = arr[i] || {};
+      var txt = (o.med || o.summary || o.interp || o.title || "").trim();
+      if (txt) return txt;
+    }
+    return "";
+  }
+
+  function renderSaveSlots() {
+    var ids = getSlotIds();
+    var validIds = [];
+    saveListEl.textContent = "";
+    var activeExists = false;
+
+    ids.forEach(function (id) {
+      var raw = safeGet(SLOT_PREFIX + id);
+      if (!raw) return;
+      var data;
+      try { data = JSON.parse(raw); } catch (e) { return; }
+      if (!data) return;
+      validIds.push(id);
+      if (id === activeSlotId) activeExists = true;
+
+      var card = document.createElement("div");
+      card.className = "save-card" + (id === activeSlotId ? " active" : "");
+
+      var top = document.createElement("div");
+      top.className = "save-card-top";
+      var titleEl = document.createElement("div");
+      titleEl.className = "save-card-title";
+      titleEl.textContent = (data.chLabel || "사무엘상 5장") + (data.t ? " · " + data.t : "");
+      top.appendChild(titleEl);
+      card.appendChild(top);
+
+      var metaEl = document.createElement("div");
+      metaEl.className = "save-card-meta";
+      var pLen = Array.isArray(data.p) ? data.p.length : 1;
+      var hlCount = data.hl ? Object.keys(data.hl).length : 0;
+      metaEl.textContent = (data.at || "") + " · 문단 " + pLen + "개" + (hlCount ? " · 형광펜 " + hlCount + "곳" : "");
+      card.appendChild(metaEl);
+
+      var prevTxt = previewOfSnapshot(data);
+      if (prevTxt) {
+        var prevEl = document.createElement("div");
+        prevEl.className = "save-card-preview";
+        prevEl.textContent = prevTxt;
+        card.appendChild(prevEl);
+      }
+
+      var foot = document.createElement("div");
+      foot.className = "save-card-foot";
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "slot-btn";
+      delBtn.textContent = "삭제";
+      delBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        pendingDelId = id;
+        slotDelMsgEl.textContent = "'" + ((data.t || data.chLabel || "이 기록")) + "' 저장을 삭제할까요?";
+        slotDelConfirmEl.classList.add("open");
+      });
+      var openBtn = document.createElement("button");
+      openBtn.type = "button";
+      openBtn.className = "slot-btn open";
+      openBtn.textContent = "열기";
+      openBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        loadSnapshotObj(data, id);
+      });
+      foot.appendChild(delBtn);
+      foot.appendChild(openBtn);
+      card.appendChild(foot);
+
+      card.addEventListener("click", function () {
+        loadSnapshotObj(data, id);
+      });
+      saveListEl.appendChild(card);
+    });
+
+    if (validIds.length !== ids.length) setSlotIds(validIds);
+    if (!activeExists) {
+      activeSlotId = "";
+      overwriteSlotBtn.style.display = "none";
+      saveSlotActionsEl.classList.remove("two");
+    } else {
+      overwriteSlotBtn.style.display = "inline-flex";
+      saveSlotActionsEl.classList.add("two");
+    }
+
+    if (!validIds.length) {
+      var empty = document.createElement("div");
+      empty.className = "save-empty";
+      empty.textContent = "아직 저장한 기록이 없어요.\n위 버튼을 눌러 현재 작성 중인 묵상을 저장해 두세요.";
+      empty.style.whiteSpace = "pre-line";
+      saveListEl.appendChild(empty);
+    }
+  }
+
+  document.getElementById("saveNewSlotBtn").addEventListener("click", function () {
+    var id = String(Date.now());
+    var snap = buildSnapshotObj();
+    safeSet(SLOT_PREFIX + id, JSON.stringify(snap));
+    var ids = getSlotIds();
+    ids.unshift(id);
+    setSlotIds(ids);
+    activeSlotId = id;
+    try { sessionStorage.setItem(ACTIVE_SLOT_KEY, activeSlotId); } catch (e) {}
+    slotDelConfirmEl.classList.remove("open");
+    renderSaveSlots();
+    showSlotMsg("새로 저장됨");
+  });
+
+  overwriteSlotBtn.addEventListener("click", function () {
+    if (!activeSlotId) return;
+    var snap = buildSnapshotObj();
+    safeSet(SLOT_PREFIX + activeSlotId, JSON.stringify(snap));
+    slotDelConfirmEl.classList.remove("open");
+    renderSaveSlots();
+    showSlotMsg("덮어쓰기 완료");
+  });
+
+  document.getElementById("slotDelCancel").addEventListener("click", function () {
+    pendingDelId = null;
+    slotDelConfirmEl.classList.remove("open");
+  });
+
+  document.getElementById("slotDelOk").addEventListener("click", function () {
+    if (!pendingDelId) return;
+    safeRemove(SLOT_PREFIX + pendingDelId);
+    var ids = getSlotIds().filter(function (x) { return x !== pendingDelId; });
+    setSlotIds(ids);
+    if (activeSlotId === pendingDelId) {
+      activeSlotId = "";
+      try { sessionStorage.removeItem(ACTIVE_SLOT_KEY); } catch (e) {}
+    }
+    pendingDelId = null;
+    slotDelConfirmEl.classList.remove("open");
+    renderSaveSlots();
+    showSlotMsg("삭제됨");
+  });
+
+  renderSaveSlots();
+})();
+</script>
+</body>
+</html>
